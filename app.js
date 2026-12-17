@@ -1039,6 +1039,8 @@ function openAccount() {
     <form class="form" data-f>
       <label class="f">Tên hiển thị<input name="full_name" value="${esc(u.user_metadata?.full_name || '')}" maxlength="60"/></label>
       <label class="f">Mật khẩu mới (để trống nếu không đổi)<input name="password" type="password" minlength="6" autocomplete="new-password"/></label>
+      <label class="f">Nhập lại mật khẩu mới<input name="password2" type="password" autocomplete="new-password"/></label>
+      <p class="msg" data-m></p>
       <p class="note">Tạo lúc ${fmtDT(u.created_at)}</p>
       <div class="acts"><button type="button" class="btn ghost" data-close>Đóng</button><button class="btn primary">Lưu</button></div>
     </form>`);
@@ -1046,7 +1048,10 @@ function openAccount() {
     e.preventDefault();
     const f = e.currentTarget;
     const upd = { data: { full_name: f.full_name.value.trim() } };
-    if (f.password.value) upd.password = f.password.value;
+    if (f.password.value || f.password2.value) {
+      if (f.password.value !== f.password2.value) { $('[data-m]', body).textContent = '> hai ô mật khẩu mới không khớp'; f.password2.select(); return; }
+      upd.password = f.password.value;
+    }
     const { data, error } = await sb.auth.updateUser(upd);
     if (error) return fail(error, 'Cập nhật');
     S.user = data.user;

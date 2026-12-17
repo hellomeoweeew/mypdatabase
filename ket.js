@@ -72,13 +72,20 @@
   // Phát hiện giữ cùng lúc Q W 0 9 (dùng phím vật lý, không phụ thuộc bộ gõ tiếng Việt)
   const COMBO = ['KeyQ', 'KeyW', 'Digit0', 'Digit9'];
   const down = new Set();
-  const accountOpen = () => typeof sheet !== 'undefined' && sheet.open && ($('#sheetBody .kicker') || {}).textContent === 'TÀI KHOẢN';
+  // Chỉ tính khi: hộp Tài khoản đang mở + con trỏ ở ô "Nhập lại mật khẩu mới" + ô "Mật khẩu mới" để trống
+  const armed = () => {
+    if (typeof sheet === 'undefined' || !sheet.open || ($('#sheetBody .kicker') || {}).textContent !== 'TÀI KHOẢN') return null;
+    const a = document.activeElement, f = a && a.form;
+    return a && a.name === 'password2' && f && f.password && f.password.value === '' ? a : null;
+  };
   window.addEventListener('keydown', (e) => {
     down.add(e.code);
-    if (COMBO.every((c) => down.has(c)) && accountOpen()) {
+    const box = COMBO.every((c) => down.has(c)) && armed();
+    if (box) {
       e.preventDefault();
       down.clear();
-      if (document.activeElement) document.activeElement.blur();
+      box.value = '';            // xoá các ký tự lỡ gõ vào ô
+      box.blur();
       closeSheet();
       enter();
     }
